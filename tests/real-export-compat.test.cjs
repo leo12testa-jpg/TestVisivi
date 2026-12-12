@@ -46,8 +46,9 @@ test('una sessione Jet reale usa la chiave standard già salvata', () => {
     },
   };
   assert.equal(run('jetTest(input).key'), 'reazioneVisuoMotoriaSceltaMultipla');
-  assert.equal(run('nomeTestSessione(input)'), 'Reazione visuo-motoria veloce con elevata concentrazione in scelta multipla');
-  assert.match(run('riepilogoSessione(input)'), /510 ms/);
+  assert.equal(run('nomeTestSessione(input)'), 'Reazione visuo-motoria a scelta multipla');
+  // 510 ms salvati, mostrati in secondi dal 0212602; gli Errori esistono solo nel blocco standard.
+  assert.match(run('riepilogoSessione(input)'), /Tempo reazione medio: 0,51 s · Errori: 2/);
 });
 
 test('un Jet non standardizzato conserva il nome originale', () => {
