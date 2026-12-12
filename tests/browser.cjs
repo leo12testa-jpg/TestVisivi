@@ -127,6 +127,8 @@ function fakeFirebase(seed) {
     assert.ok(pdfBytes.length > 10000, 'PDF non vuoto');
     assert.equal(pdfBytes.subarray(0, 4).toString(), '%PDF', 'PDF valido e filtrato per periodo');
 
+    // v124 opens a preview after export: close it like a user before continuing (test harness alignment only).
+    if (await page.locator('#single-pdf-preview[open]').count()) await page.locator('#single-preview-close').click();
     await page.locator('#link-tutte-sessioni').click();
     await page.waitForSelector('#lista-sessioni a');
     assert.equal(await page.locator('#lista-sessioni a').count(), 6);

@@ -1,0 +1,53 @@
+// REVIEW CANDIDATE ONLY — not deployed. Derived from Montreal 1ecf3f1 (owner-supplied baseline, 2026-11-27)
+// and extended by M6-DELIVERY-002. Legacy owner access is preserved for every non-reserved collection.
+// Do not add a recursive owner allow over /users/{uid}/{document=**}: grants are ORed.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function own(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    // Written only by trusted backends (Admin SDK or reviewed worker identities with their own generated rules).
+    function reserved(collectionId) {
+      return collectionId in [
+        'neurovisionCurrent',
+        'neurovisionEvents',
+        'neurovisionLinks',
+        'neurovisionResults',
+        'neurovisionHistoryContext',
+        'neurovisionRevocations',
+        'visionLabClassifications',
+        'visionlabAngularCurrent',
+        'visionlabAngularEvents'
+      ];
+    }
+    // A revocation in progress hides every Vision Lab projection of the athlete before any cleanup batch runs.
+    function projectionReadable(uid, athleteId) {
+      return own(uid) && athleteId is string
+        && exists(/databases/$(database)/documents/users/$(uid)/atleti/$(athleteId))
+        && !exists(/databases/$(database)/documents/users/$(uid)/neurovisionRevocations/$(athleteId));
+    }
+    match /users/{uid} {
+      // Preserve original zero-segment recursive match on the owner document.
+      allow read, write: if own(uid);
+    }
+    match /users/{uid}/{collectionId}/{document=**} {
+      // Retain original behavior for all existing non-reserved collections (atleti, sessioni, squadre, ...).
+      allow read, write: if own(uid) && !reserved(collectionId);
+    }
+    match /users/{uid}/neurovisionCurrent/{aggregateId} {
+      allow read: if projectionReadable(uid, resource.data.atletaId);
+      allow write: if false;
+    }
+    match /users/{uid}/visionlabAngularCurrent/{aggregateId} {
+      allow read: if projectionReadable(uid, resource.data.atletaId);
+      allow write: if false;
+    }
+    match /users/{uid}/visionLabClassifications/{athleteId} {
+      allow read: if own(uid);
+      allow write: if false;
+    }
+    // Historical events, links, history context, revocation markers, legacy import destination and
+    // all descendants of the reserved collections are default-denied to browsers.
+  }
+}
