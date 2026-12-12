@@ -209,10 +209,21 @@ function fakeFirebase(seed) {
     assert.equal(await page.locator('#anno-radar').count(), 0);
     assert.equal(await page.locator('#periodo-a-da').count(), 0);
     assert.equal(await page.locator('#periodo-b-da').count(), 0);
-    const radarLabels = await page.evaluate(() => Object.values(Chart.instances).flatMap((chart) => chart.config.type === 'radar' ? chart.data.labels : []));
-    assert.ok(radarLabels.some((label) => String(label).startsWith('Pro Action / Reaction · ')));
-    assert.ok(radarLabels.some((label) => String(label).startsWith('Memoria · ')));
-    const radarNames = radarLabels.map((label) => String(label).split(' · ')[0]);
+    // Radar v123 (confronto per giocatore e giornata): assi = soli nomi test della giornata,
+    // "giocatore · data" nella legenda, punteggio /100 nel riepilogo sotto al grafico.
+    const radarState = () => page.evaluate(() => Object.values(Chart.instances).filter((chart) => chart.config.type === 'radar')
+      .map((chart) => ({ labels: chart.data.labels, legend: chart.data.datasets.map((d) => d.label) })));
+    let radars = await radarState();
+    assert.equal(radars.length, 1);
+    assert.deepEqual(radars[0].labels, ['Pro Action / Reaction'], 'Default: solo i test dell’ultima giornata');
+    assert.match(radars[0].legend[0], /^Andrea Atleta Demo · \d{2}\/\d{2}\/\d{4}$/);
+    await page.locator('#radar-add-player').click();
+    await page.locator('select[aria-label="Giornata giocatore 2"]').selectOption('2025-01-01');
+    radars = await radarState();
+    assert.equal(radars.length, 1);
+    assert.deepEqual(radars[0].labels, ['Pro Action / Reaction', 'Memoria']);
+    assert.equal(radars[0].legend[1], 'Andrea Atleta Demo · 01/01/2025');
+    const radarNames = radars[0].labels;
     assert.ok(radarNames.every((name) => [
       'Attenzione separata',
       'Localizzazione spaziale',
@@ -221,7 +232,7 @@ function fakeFirebase(seed) {
       'Pro Action / Reaction',
     ].includes(name)));
     assert.ok(radarNames.length <= 5);
-    assert.match(await page.locator('.radar-score-pill').first().innerText(), /^\d+\/100$/);
+    assert.match(await page.locator('.radar-test-summary-item .meta').first().innerText(), /^Andrea Atleta Demo · \d{2}\/\d{2}\/\d{4}: \d+\/100$/);
     assert.ok(await page.locator('#radar-canvas').isVisible());
     assert.ok(await page.locator('.radar-test-summary-item').count() >= 2);
     await page.screenshot({ path: `${out}/radar-desktop.png`, fullPage: true });
