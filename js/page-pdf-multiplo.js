@@ -109,7 +109,8 @@ function bulkRenderAtleti(filtro = '') {
         id,
         value: a.id,
         class: 'bulk-atleta-check',
-        checked: _bulkAtletiSelezionati.has(a.id),
+        // el() usa setAttribute: anche checked="false" spunterebbe la casella.
+        checked: _bulkAtletiSelezionati.has(a.id) ? '' : undefined,
       }),
       el('span', { text: nomeCompleto(a) }),
     ]));
