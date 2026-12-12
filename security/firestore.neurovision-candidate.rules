@@ -16,6 +16,7 @@ service cloud.firestore {
         'neurovisionResults',
         'neurovisionHistoryContext',
         'neurovisionRevocations',
+        'neurovisionAngularRevocations',
         'visionLabClassifications',
         'visionlabAngularCurrent',
         'visionlabAngularEvents'
@@ -40,7 +41,9 @@ service cloud.firestore {
       allow write: if false;
     }
     match /users/{uid}/visionlabAngularCurrent/{aggregateId} {
-      allow read: if projectionReadable(uid, resource.data.atletaId);
+      // A granular M6 withdrawal hides only the angular projections; binary sessions stay readable.
+      allow read: if projectionReadable(uid, resource.data.atletaId)
+        && !exists(/databases/$(database)/documents/users/$(uid)/neurovisionAngularRevocations/$(resource.data.atletaId));
       allow write: if false;
     }
     match /users/{uid}/visionLabClassifications/{athleteId} {
