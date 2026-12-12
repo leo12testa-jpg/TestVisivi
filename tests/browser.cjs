@@ -5,6 +5,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const zlib = require('node:zlib');
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
 const base = process.env.TEST_URL || 'http://127.0.0.1:8765';
 if (!['127.0.0.1', 'localhost'].includes(new URL(base).hostname)) throw new Error('Solo server locale');
@@ -272,7 +273,12 @@ function fakeFirebase(seed) {
     const multiPdfPath = `${out}/synthetic-multi-report.pdf`;
     await multiDownload.saveAs(multiPdfPath);
     const multiPdfBytes = fs.readFileSync(multiPdfPath);
-    assert.ok(multiPdfBytes.length > 10000, 'PDF multiplo non vuoto');
+    // Dal 7e7d41c il PDF multiplo non incorpora grafici sotto i 3 test radar: si verifica il contenuto, non i byte.
+    const multiPdfText = [...multiPdfBytes.toString('latin1').matchAll(/stream\r?\n([\s\S]*?)endstream/g)]
+      .map((m) => { try { return zlib.inflateSync(Buffer.from(m[1], 'latin1')).toString('latin1'); } catch { return ''; } }).join('\n');
+    for (const text of ['Andrea Atleta Demo', 'Pro Action / Reaction', '01/08/2026', '0,35 s', '44 s']) {
+      assert.ok(multiPdfText.includes(`(${text}) Tj`), `PDF multiplo non vuoto: manca "${text}"`);
+    }
     assert.equal(multiPdfBytes.subarray(0, 4).toString(), '%PDF', 'PDF multiplo valido');
     await page.screenshot({ path: `${out}/pdf-multiplo-desktop.png`, fullPage: true });
     await overflow();
