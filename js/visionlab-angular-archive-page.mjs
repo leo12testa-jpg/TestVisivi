@@ -21,12 +21,13 @@ if(window.TESTVISIVI_VISIONLAB_ANGULAR===true&&anchor&&athleteId&&window.firebas
   status.textContent=(sessions.length?sessions.length+' sessioni trasferite':'Nessuna sessione VMT-AD01 trasferita per questo profilo.')+
    (unreadable?' · '+unreadable+' elementi non leggibili esclusi':'')+(voided?' · '+voided+' annullate':'');
   for(const s of sessions){
-   const card=document.createElement('article'),head=document.createElement('strong'),meta=document.createElement('p'),table=document.createElement('table');
-   card.className='stat-card';head.textContent='Test · VMT-AD01';meta.className='meta';
+   const card=document.createElement('article'),head=document.createElement('strong'),meta=document.createElement('p'),table=document.createElement('table'),scroll=document.createElement('div');
+   // Block card + existing .table-scroll wrapper: on narrow screens the 7 columns scroll instead of being clipped.
+   card.className='vl-angular-session';head.textContent='Test · VMT-AD01';meta.className='meta';scroll.className='table-scroll';
    meta.textContent=fmt.format(new Date(s.completedAt))+' · '+s.protocolVersion+' · '+deviceLabel(s.device)+' · prove valide '+s.validTrials+'/'+s.scoredTrials;
    const header=document.createElement('tr');header.append(cell('th','Fase'),...columns.map(([,label])=>cell('th',label)));
    const rows=s.phases.map(p=>{const tr=document.createElement('tr');tr.append(cell('th',phaseNames[p.name]),...columns.map(([key])=>cell('td',p[key])));return tr;});
-   table.append(header,...rows);card.append(head,meta,table);body.append(card);
+   table.append(header,...rows);scroll.append(table);card.append(head,meta,scroll);body.append(card);
   }
  }
  async function render(uid){
