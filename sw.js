@@ -1,6 +1,6 @@
 /* App shell network-first, fallback offline; nessun dato Firestore in CacheStorage. */
 
-const CACHE_NAME = 'jetprogram-cache-v124';
+const CACHE_NAME = 'jetprogram-cache-v125';
 
 const PRECACHE_URLS = [
   './',
@@ -36,6 +36,9 @@ const PRECACHE_URLS = [
   './js/visionlab-library-page.mjs',
   './js/visionlab-session-archive.mjs',
   './js/visionlab-session-archive-page.mjs',
+  './js/visionlab-angular-contract.mjs',
+  './js/visionlab-angular-archive.mjs',
+  './js/visionlab-angular-archive-page.mjs',
   './js/neurovision-testvisivi-contract.mjs',
   './js/neurovision-device.mjs',
   './js/page-sessione.js',
