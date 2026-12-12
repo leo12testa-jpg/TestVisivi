@@ -34,7 +34,8 @@ test('campi già salvati, sconosciuti e originali preservati', () => {
 test('nessun valore inventato per unità, nomi o strutture ambigui', () => {
   for (const raw of [
     { nomeTestOriginale: 'Test non noto', datiOriginali: { errori: 2 } },
-    { nomeTestOriginale: 'Pro Action and Reaction Time', tipoTest: 'pedana360', datiOriginali: { errori: 2 } },
+    // Nome standard e tipo discordanti (etichetta breve da 00f87bc, come 1633831).
+    { nomeTestOriginale: 'Pro Action / Reaction', tipoTest: 'pedana360', datiOriginali: { errori: 2 } },
     { nomeTestOriginale: 'Pro Action and Reaction Time', datiOriginali: { tempoTotale: 5, tempoReazioneMedio: 400, 'Tempo totale': 5, prove: [{ errori: 2 }], errori: true, percentualeSuccesso: 150, livelloMassimo: '12abc', nTarget: '1.200,0' } },
     { nomeTestOriginale: 'Pro Action and Reaction Time', datiOriginali: { 'Tempo totale (s)': 5, 'Tempo totale (ms)': 6000 } },
   ]) {
