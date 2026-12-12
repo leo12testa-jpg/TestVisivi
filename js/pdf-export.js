@@ -1029,22 +1029,9 @@ async function esportaReportMultiploPdf(selezioniRaw, opzioni = {}) {
   doc.triangle(0,0,72,0,0,70,'F');
   doc.setDrawColor(183,27,52);doc.setLineWidth(1.2);doc.line(88,94,105,94);
 
-  // Logo ufficiale PNG, convertito in data URL prima dell'inserimento nel PDF.
-  // In assenza di rete non blocca il documento.
-  try {
-    const logoSrc = 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Bologna_F.C._1909_logo.svg/250px-Bologna_F.C._1909_logo.svg.png';
-    const logo = await new Promise((resolve,reject)=>{
-      const img = new Image();img.crossOrigin='anonymous';
-      img.onload=()=>{
-        try {const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
-          c.getContext('2d').drawImage(img,0,0);resolve(c.toDataURL('image/png'));} catch(e){reject(e);}
-      };img.onerror=()=>reject(new Error('Logo non raggiungibile'));img.src=logoSrc;
-    });
-    doc.addImage(logo,'PNG',90,17,30,46);
-  } catch (_) {
-    doc.setFont('helvetica','bold');doc.setFontSize(19);doc.setTextColor(19,49,78);
-    doc.text('BFC',105,42,{align:'center'});
-  }
+  // Nessuna risorsa esterna: in assenza di uno stemma locale autorizzato si usano le iniziali.
+  doc.setFont('helvetica','bold');doc.setFontSize(19);doc.setTextColor(19,49,78);
+  doc.text('BFC',105,42,{align:'center'});
   doc.setTextColor(19,49,78);doc.setFont('helvetica','normal');doc.setFontSize(11.5);
   doc.text('BOLOGNA FC 1909',105,78,{align:'center'});
   doc.setFont('helvetica','bold');doc.setFontSize(30);

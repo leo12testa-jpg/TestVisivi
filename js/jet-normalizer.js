@@ -330,9 +330,14 @@ function nomeTestSessione(sessione) {
   if (standardDaProtocollo) return standardDaProtocollo;
 
   const originale = jetOriginale(sessione);
-  return sessione.jetProgramNomeOriginale || sessione.nomeTestOriginale ||
+  const nome = sessione.jetProgramNomeOriginale || sessione.nomeTestOriginale ||
     (originale && originale.nomeTestOriginale) || sessione.tipoTest ||
     (originale && originale.tipoTest) || sessione.titolo || 'Sessione';
+  // Solo etichetta visualizzata: un nome Jet storico mostra l'etichetta breve corrente; dati e chiavi restano invariati.
+  const alias = typeof TEST_STANDARD_ALIAS_STORICI === 'object'
+    ? Object.keys(TEST_STANDARD_ALIAS_STORICI).find((key) => TEST_STANDARD_ALIAS_STORICI[key].some((n) => jetNome(n) === jetNome(nome)))
+    : null;
+  return alias ? getEsercizioConfig(alias).label : nome;
 }
 
 

@@ -244,3 +244,15 @@ test('training accidentali: solo vuoti o durata totale fino a 5 secondi', () => 
   assert.equal(run('durataSessioneSecondi(input)'), 3.5);
   assert.equal(run('trainingAccidentale(input, 5)'), true);
 });
+
+test('alias Jet storici: cambia solo il nome mostrato, mai dati, chiavi o normalizzazione', () => {
+  const raw = { nomeTestOriginale: 'Pro Action and Reaction Time', datiOriginali: { 'Tempo totale (s)': 5, 'Tempo totale (ms)': 6000 } };
+  context.input = raw;
+  assert.deepEqual(run('normalizzaSessioneJet(input)'), raw);
+  assert.equal(run('jetTest(input)'), null);
+  assert.equal(run('nomeTestSessione(input)'), 'Pro Action / Reaction');
+  context.input = { nomeTestOriginale: 'Memorizzazione sequenze spaziali 7x12' };
+  assert.equal(run('nomeTestSessione(input)'), 'Memoria');
+  context.input = { nomeTestOriginale: 'Test non noto' };
+  assert.equal(run('nomeTestSessione(input)'), 'Test non noto');
+});

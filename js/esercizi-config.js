@@ -210,6 +210,23 @@ const TEST_STANDARD_LABELS = {
   reazioneVisuoMotoriaSceltaMultipla: 'Reazione visuo-motoria a scelta multipla',
 };
 
+// Nomi Jet storici (prima di 00f87bc): solo riconoscimento in lettura del test, mai riscritti nei dati o negli export.
+const TEST_STANDARD_ALIAS_STORICI = {
+  localizzazioneSpaziale: ['Localizzazione spaziale (Equilibrio statico)'],
+  pedana360: ['Equilibrio posturale e coordinazione occhio-mano su pedana'],
+  proActionReaction: ['Pro Action and Reaction Time'],
+  attenzioneSeparata: ['Attenzione separata (centrale/periferica)'],
+  velocitaPrecisioneAffollamento: ['Velocità e precisione nella localizzazione spaziale in affollamento percettivo'],
+  velocitaRiconoscimento: ['Velocità di riconoscimento visivo'],
+  percezioneCampoVisivo: ['Percezione campo visivo periferico'],
+  localizzazioneAffollamentoOculare: ['Localizzazione in affollamento percettivo e movimenti oculari veloci'],
+  memorizzazioneSequenze: ['Memorizzazione sequenze spaziali 7x12'],
+  ordinamentoStrategico: ['Ordinamento strategico in confusione percettiva'],
+  visualizzazioneTraiettorie: ['Visualizzazione e localizzazione delle traiettorie'],
+  riconoscimentoNumeri: ['Riconoscimento visivo veloce di numeri'],
+  reazioneVisuoMotoriaSceltaMultipla: ['Reazione visuo-motoria veloce con elevata concentrazione in scelta multipla'],
+};
+
 // Campi realmente presenti nello storico Jet già migrato. Gli eventuali campi legacy
 // già definiti sopra restano disponibili e non vengono cancellati.
 const CAMPI_STANDARD_REALI = {
